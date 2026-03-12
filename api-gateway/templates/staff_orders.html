@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Đơn hàng — Staff Portal{% endblock %}
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>📦 Quản lý đơn hàng</h1>
+    <p>Xem và cập nhật trạng thái đơn hàng</p>
+  </div>
+  <a href="/staff-dashboard/" class="btn btn-secondary">← Tổng quan</a>
+</div>
+
+{% if error %}<div class="alert alert-error">⚠️ {{ error }}</div>{% endif %}
+{% if success %}<div class="alert alert-success">✅ {{ success }}</div>{% endif %}
+
+<div class="card">
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Khách hàng</th><th>Tổng tiền</th>
+          <th>Địa chỉ</th><th>Trạng thái hiện tại</th><th>Cập nhật trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>#{{ o.id }}</td>
+          <td>KH #{{ o.customer_id }}</td>
+          <td><strong>{{ o.total_price }} ₫</strong></td>
+          <td style="max-width:180px;font-size:.82rem;color:var(--muted)">{{ o.shipping_address|truncatechars:40 }}</td>
+          <td>
+            <span class="tag s-{{ o.status|default:'pending' }}">
+              {{ o.status|default:"pending"|upper }}
+            </span>
+          </td>
+          <td>
+            <form method="post" style="display:flex;gap:.5rem;align-items:center">
+              {% csrf_token %}
+              <input type="hidden" name="order_id" value="{{ o.id }}">
+              <select name="status" style="width:140px;padding:.4rem .5rem">
+                <option value="pending" {% if o.status == 'pending' %}selected{% endif %}>Chờ xử lý</option>
+                <option value="processing" {% if o.status == 'processing' %}selected{% endif %}>Đang xử lý</option>
+                <option value="shipped" {% if o.status == 'shipped' %}selected{% endif %}>Đang giao</option>
+                <option value="delivered" {% if o.status == 'delivered' %}selected{% endif %}>Đã giao</option>
+                <option value="cancelled" {% if o.status == 'cancelled' %}selected{% endif %}>Đã hủy</option>
+              </select>
+              <button type="submit" class="btn btn-teal btn-sm">Lưu</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty">Không có đơn hàng nào</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

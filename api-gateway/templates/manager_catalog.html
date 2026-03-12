@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Danh mục — Manager Portal{% endblock %}
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>🏷️ Quản lý danh mục</h1>
+    <p>Thêm và xoá danh mục sách</p>
+  </div>
+  <a href="/manager-dashboard/" class="btn btn-secondary">← Dashboard</a>
+</div>
+
+{% if error %}<div class="alert alert-error">⚠️ {{ error }}</div>{% endif %}
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start">
+  <div class="card">
+    <div class="card-title">➕ Thêm danh mục mới</div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add">
+      <div class="fg">
+        <label>Tên danh mục</label>
+        <input type="text" name="name" required placeholder="Ví dụ: Văn học, Khoa học...">
+      </div>
+      <div class="fg">
+        <label>Mô tả</label>
+        <textarea name="description" rows="3" placeholder="Mô tả ngắn..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-purple">➕ Thêm danh mục</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏷️ Danh sách danh mục ({{ categories|length }})</div>
+    {% for c in categories %}
+    <div style="display:flex;justify-content:space-between;align-items:center;
+      padding:.75rem;border-bottom:1px solid var(--border)">
+      <div>
+        <strong>{{ c.name }}</strong>
+        {% if c.description %}
+        <div style="font-size:.82rem;color:var(--muted);margin-top:.2rem">{{ c.description }}</div>
+        {% endif %}
+      </div>
+      <form method="post" style="display:inline">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="category_id" value="{{ c.id }}">
+        <button type="submit" class="btn btn-danger btn-sm"
+          onclick="return confirm('Xoá danh mục này?')">Xoá</button>
+      </form>
+    </div>
+    {% empty %}
+    <div class="empty"><div class="ico">🏷️</div><p>Không có danh mục nào</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Đặt hàng — BookStore{% endblock %}
+{% block content %}
+<div class="ph">
+  <div><h1>📋 Xác nhận đơn hàng</h1><p>Kiểm tra thông tin trước khi thanh toán</p></div>
+  <a href="/my-cart/" class="btn btn-secondary">← Quay lại giỏ hàng</a>
+</div>
+{% if error %}<div class="alert alert-error">⚠️ {{ error }}</div>{% endif %}
+
+<div class="two-col">
+  <div>
+    <div class="card">
+      <div class="card-title">📦 Sản phẩm ({{ items|length }})</div>
+      {% for item in items %}
+      <div style="display:flex;gap:1rem;align-items:center;
+                  padding:.75rem 0;border-bottom:1px solid var(--border);">
+        <div style="width:48px;height:48px;background:linear-gradient(135deg,#e0e7ff,#c7d2fe);
+                    border-radius:6px;display:flex;align-items:center;justify-content:center;
+                    font-size:1.5rem;flex-shrink:0;">📖</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:.9rem;">{{ item.book.title }}</div>
+          <div style="font-size:.82rem;color:var(--muted);">{{ item.book.author }}</div>
+          <div style="font-size:.85rem;margin-top:.2rem;">
+            {{ item.book.price }}đ × {{ item.quantity }} =
+            <strong>{{ item.subtotal }}đ</strong>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      <div style="display:flex;justify-content:space-between;font-weight:800;
+                  font-size:1.1rem;padding-top:.85rem;color:var(--primary);">
+        <span>Tổng cộng</span><span>{{ total }}đ</span>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="card">
+        <div class="card-title">🚚 Thông tin giao hàng</div>
+        <div class="fg" style="margin-bottom:1.25rem;">
+          <label>Địa chỉ nhận hàng</label>
+          <textarea name="shipping_address" rows="3"
+            placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."
+            required></textarea>
+        </div>
+        <div class="fg" style="margin-bottom:1.5rem;">
+          <label>Phương thức thanh toán</label>
+          <select name="payment_method">
+            <option value="cash">💵 Tiền mặt khi nhận hàng (COD)</option>
+            <option value="bank_transfer">🏦 Chuyển khoản ngân hàng</option>
+            <option value="credit_card">💳 Thẻ tín dụng / ghi nợ</option>
+          </select>
+        </div>
+        <button class="btn btn-success btn-lg"
+                style="width:100%;padding:.85rem;font-size:1rem;" type="submit">
+          ✓ Xác nhận đặt hàng — {{ total }}đ
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div>
+    <div class="card" style="position:sticky;top:80px;">
+      <div class="card-title">💰 Thanh toán</div>
+      <div style="font-size:.9rem;color:var(--muted);margin-bottom:.4rem;">Tổng tiền hàng</div>
+      <div style="font-size:1.6rem;font-weight:800;color:var(--primary);margin-bottom:1.25rem;">
+        {{ total }}đ
+      </div>
+      <div class="alert alert-success" style="font-size:.82rem;margin-bottom:.75rem;">
+        🚚 Miễn phí vận chuyển cho tất cả đơn hàng
+      </div>
+      <div class="alert alert-warning" style="font-size:.82rem;">
+        ⏱️ Đơn sẽ được xử lý trong 1–2 ngày làm việc
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

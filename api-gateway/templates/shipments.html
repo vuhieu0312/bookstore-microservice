@@ -1,0 +1,61 @@
+{% extends "base.html" %} {% block title %}BookStore – Shipments{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>🚚 Shipment Tracking</h1>
+    <p>Track all shipments (auto-created by order-service)</p>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert alert-error">⚠️ {{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">🚚 Shipment List ({{ shipments|length }})</div>
+  {% if shipments %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Order ID</th>
+          <th>Status</th>
+          <th>Tracking #</th>
+          <th>Address</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in shipments %}
+        <tr>
+          <td>{{ s.id }}</td>
+          <td>{{ s.order_id }}</td>
+          <td>
+            <span
+              class="tag {% if s.status == 'delivered' %}tag-green{% elif s.status == 'failed' %}tag-red{% else %}tag-blue{% endif %}"
+            >
+              {{ s.status }}
+            </span>
+          </td>
+          <td><code>{{ s.tracking_number }}</code></td>
+          <td>{{ s.address|truncatechars:40 }}</td>
+          <td>{{ s.created_at|slice:":10" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">🚚</div>
+    <p>
+      No shipments yet. Shipments are created automatically when an order is
+      placed.
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

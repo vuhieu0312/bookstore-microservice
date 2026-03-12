@@ -1,0 +1,120 @@
+{% extends "base.html" %} {% block title %}BookStore – Reviews{% endblock %} {%
+block content %}
+
+<div class="page-header">
+  <div>
+    <h1>⭐ Reviews & Ratings</h1>
+    <p>Customer reviews and book ratings</p>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert alert-error">⚠️ {{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">➕ Write a Review</div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Customer</label>
+        <select name="customer_id" required>
+          <option value="">Select customer…</option>
+          {% for c in customers %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Book</label>
+        <select name="book_id" required>
+          <option value="">Select book…</option>
+          {% for b in books %}
+          <option value="{{ b.id }}">{{ b.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Rating (1–5)</label>
+        <select name="rating" required>
+          <option value="5">⭐⭐⭐⭐⭐ 5</option>
+          <option value="4">⭐⭐⭐⭐ 4</option>
+          <option value="3">⭐⭐⭐ 3</option>
+          <option value="2">⭐⭐ 2</option>
+          <option value="1">⭐ 1</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column: span 2">
+        <label>Comment</label>
+        <input
+          type="text"
+          name="comment"
+          placeholder="Write your comment here…"
+        />
+      </div>
+    </div>
+    <div style="margin-top: 1rem">
+      <button type="submit" class="btn btn-primary">⭐ Submit Review</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">⭐ Review List ({{ reviews|length }})</div>
+  {% if reviews %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Customer ID</th>
+          <th>Book ID</th>
+          <th>Rating</th>
+          <th>Comment</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reviews %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>{{ r.customer_id }}</td>
+          <td>{{ r.book_id }}</td>
+          <td>
+            {% for i in "12345" %}{% if forloop.counter <= r.rating %}⭐{% endif
+            %}{% endfor %} ({{ r.rating }})
+          </td>
+          <td>{{ r.comment|default:"–"|truncatechars:50 }}</td>
+          <td>{{ r.created_at|slice:":10" }}</td>
+          <td>
+            <form
+              method="post"
+              action="/reviews/{{ r.id }}/delete/"
+              style="display: inline"
+            >
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="btn btn-danger btn-sm"
+                onclick="return confirm('Delete this review?');"
+              >
+                🗑
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">⭐</div>
+    <p>No reviews yet. Be the first to review a book!</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Quản lý nhân viên — Manager Portal{% endblock %}
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>👥 Quản lý nhân viên</h1>
+    <p>Thêm, xem và xoá nhân viên trong hệ thống</p>
+  </div>
+  <a href="/manager-dashboard/" class="btn btn-secondary">← Dashboard</a>
+</div>
+
+{% if error %}<div class="alert alert-error">⚠️ {{ error }}</div>{% endif %}
+
+<div class="card">
+  <div class="card-title">➕ Thêm nhân viên mới</div>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    <div class="fgrid">
+      <div class="fg">
+        <label>Họ tên</label>
+        <input type="text" name="name" required placeholder="Nguyễn Văn A">
+      </div>
+      <div class="fg">
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="nhanvien@bookstore.com">
+      </div>
+      <div class="fg">
+        <label>Vai trò</label>
+        <select name="role">
+          <option value="staff">Staff</option>
+          <option value="librarian">Librarian</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Số điện thoại</label>
+        <input type="text" name="phone" placeholder="0912345678">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-purple">➕ Thêm nhân viên</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">👥 Danh sách nhân viên ({{ staff_members|length }})</div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>#</th><th>Tên</th><th>Email</th><th>Vai trò</th><th>SĐT</th><th></th></tr></thead>
+      <tbody>
+        {% for s in staff_members %}
+        <tr>
+          <td>{{ s.id }}</td>
+          <td><strong>{{ s.name }}</strong></td>
+          <td style="color:var(--muted)">{{ s.email }}</td>
+          <td>
+            {% if s.role == 'admin' %}
+              <span class="tag tag-red">ADMIN</span>
+            {% elif s.role == 'librarian' %}
+              <span class="tag tag-blue">LIBRARIAN</span>
+            {% else %}
+              <span class="tag tag-teal">STAFF</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--muted)">{{ s.phone|default:"—" }}</td>
+          <td>
+            <form method="post" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="staff_id" value="{{ s.id }}">
+              <button type="submit" class="btn btn-danger btn-sm"
+                onclick="return confirm('Xoá nhân viên này?')">Xoá</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty">Không có nhân viên nào</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %} {% block title %}Gợi ý sách — BookStore{% endblock %}
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>✨ Sách được gợi ý</h1>
+    <p>Top sách được đánh giá cao nhất bởi cộng đồng</p>
+  </div>
+  <form method="get" style="display: flex; gap: 0.5rem; align-items: center">
+    <label style="font-size: 0.85rem; color: var(--muted); white-space: nowrap"
+      >Hiển thị top</label
+    >
+    <select
+      name="limit"
+      onchange="this.form.submit()"
+      style="
+        padding: 0.4rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: inherit;
+        width: auto;
+      "
+    >
+      <option
+        value="5"
+        {%
+        if
+        request.GET.limit=""
+        ="5"
+        or
+        not
+        request.GET.limit
+        %}selected{%
+        endif
+        %}
+      >
+        5
+      </option>
+      <option value="10" {% if request.GET.limit="" ="10" %}selected{% endif %}>
+        10
+      </option>
+      <option value="20" {% if request.GET.limit="" ="20" %}selected{% endif %}>
+        20
+      </option>
+    </select>
+  </form>
+</div>
+{% if error %}
+<div class="alert alert-error">⚠️ {{ error }}</div>
+{% endif %} {% if books %}
+<div class="books-grid">
+  {% for book in books %}
+  <a
+    class="book-card"
+    href="/book/{{ book.id }}/"
+    style="text-decoration: none"
+  >
+    <div class="book-cover" style="position: relative">
+      📖
+      <div
+        style="
+          position: absolute;
+          top: 8px;
+          left: 8px;
+          background: var(--warning);
+          color: #fff;
+          border-radius: 6px;
+          padding: 0.2rem 0.55rem;
+          font-size: 0.75rem;
+          font-weight: 700;
+        "
+      >
+        #{{ forloop.counter }}
+      </div>
+    </div>
+    <div class="book-info">
+      <div class="book-title">{{ book.title }}</div>
+      <div class="book-author">{{ book.author }}</div>
+      {% if book.average_rating %}
+      <div class="rb" style="margin-top: 0.25rem">
+        ⭐ {{ book.average_rating|floatformat:1 }}
+      </div>
+      {% endif %}
+      <div class="book-price">{{ book.price }}đ</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <div class="ico">✨</div>
+  <p>Chưa có dữ liệu gợi ý. Hãy thêm sách và đánh giá trước.</p>
+  <a href="/shop/" class="btn btn-primary" style="margin-top: 1rem"
+    >Xem cửa hàng</a
+  >
+</div>
+{% endif %} {% endblock %}

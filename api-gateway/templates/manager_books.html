@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Quản lý sách — Manager Portal{% endblock %}
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>📚 Quản lý sách</h1>
+    <p>Thêm, xem và xoá đầu sách trong hệ thống</p>
+  </div>
+  <a href="/manager-dashboard/" class="btn btn-secondary">← Dashboard</a>
+</div>
+
+{% if error %}<div class="alert alert-error">⚠️ {{ error }}</div>{% endif %}
+
+<div class="card">
+  <div class="card-title">➕ Thêm sách mới</div>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    <div class="fgrid">
+      <div class="fg">
+        <label>Tên sách</label>
+        <input type="text" name="title" required placeholder="Nhập tên sách...">
+      </div>
+      <div class="fg">
+        <label>Tác giả</label>
+        <input type="text" name="author" required placeholder="Tên tác giả...">
+      </div>
+      <div class="fg">
+        <label>Giá (₫)</label>
+        <input type="number" name="price" required min="0" step="0.01" placeholder="99000">
+      </div>
+      <div class="fg">
+        <label>Tồn kho</label>
+        <input type="number" name="stock" required min="0" value="10">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-purple">➕ Thêm sách</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">📋 Danh sách sách ({{ books|length }})</div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>#</th><th>Tên sách</th><th>Tác giả</th><th>Giá</th><th>Tồn kho</th><th></th></tr></thead>
+      <tbody>
+        {% for b in books %}
+        <tr>
+          <td>{{ b.id }}</td>
+          <td><strong>{{ b.title }}</strong></td>
+          <td style="color:var(--muted)">{{ b.author }}</td>
+          <td>{{ b.price }} ₫</td>
+          <td>
+            {% if b.stock == 0 %}
+              <span class="stock-badge stock-out">Hết</span>
+            {% elif b.stock <= 5 %}
+              <span class="stock-badge stock-low">{{ b.stock }}</span>
+            {% else %}
+              <span class="stock-badge stock-ok">{{ b.stock }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="book_id" value="{{ b.id }}">
+              <button type="submit" class="btn btn-danger btn-sm"
+                onclick="return confirm('Xaó sách này?')">Xoá</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty">Không có sách nào</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Đơn hàng của tôi — BookStore{% endblock %}
+{% block content %}
+<div class="ph">
+  <div><h1>📦 Đơn hàng của tôi</h1><p>{{ orders|length }} đơn hàng</p></div>
+  <a href="/shop/" class="btn btn-outline">Mua thêm sách</a>
+</div>
+{% if orders %}
+  {% for order in orders %}
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;
+                flex-wrap:wrap;gap:.75rem;margin-bottom:1.1rem;">
+      <div>
+        <div style="font-weight:700;font-size:1rem;">Đơn hàng #{{ order.id }}</div>
+        <div style="font-size:.82rem;color:var(--muted);margin-top:.2rem;">
+          {{ order.created_at|default:"" }}
+        </div>
+      </div>
+      <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;">
+        <span class="tag s-{{ order.status|default:'pending' }}">
+          {{ order.status|default:"pending"|capfirst }}
+        </span>
+        <span style="font-weight:800;font-size:1.05rem;color:var(--primary);">
+          {{ order.total_price }}đ
+        </span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+                gap:1rem;font-size:.85rem;">
+      <div>
+        <div style="font-weight:600;color:var(--muted);margin-bottom:.3rem;
+                    text-transform:uppercase;font-size:.73rem;letter-spacing:.4px;">Địa chỉ</div>
+        <div>{{ order.shipping_address|default:"—" }}</div>
+      </div>
+      <div>
+        <div style="font-weight:600;color:var(--muted);margin-bottom:.3rem;
+                    text-transform:uppercase;font-size:.73rem;letter-spacing:.4px;">Thanh toán</div>
+        <div>
+          {% if order.payment %}
+            <span class="tag {% if order.payment.status == 'completed' %}tag-green{% elif order.payment.status == 'failed' %}tag-red{% else %}tag-yellow{% endif %}">
+              {{ order.payment.status }}
+            </span>
+            — {{ order.payment.method }}
+          {% else %}
+            {{ order.payment_method|default:"COD" }}
+          {% endif %}
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:600;color:var(--muted);margin-bottom:.3rem;
+                    text-transform:uppercase;font-size:.73rem;letter-spacing:.4px;">Vận chuyển</div>
+        {% if order.shipment %}
+          <span class="tag tag-blue">{{ order.shipment.status }}</span>
+          {% if order.shipment.tracking_number %}
+          <div style="margin-top:.3rem;font-size:.78rem;color:var(--muted);">
+            Tracking: {{ order.shipment.tracking_number }}
+          </div>
+          {% endif %}
+        {% else %}
+          <span style="color:var(--muted);">Chưa có thông tin</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty">
+  <div class="ico">📦</div>
+  <p>Bạn chưa có đơn hàng nào.</p>
+  <a href="/shop/" class="btn btn-primary" style="margin-top:1rem;">Bắt đầu mua sắm</a>
+</div>
+{% endif %}
+{% endblock %}

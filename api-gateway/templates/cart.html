@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Giỏ hàng #{{ customer_id }} – BookStore{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>🛒 Giỏ hàng</h1>
+    <p>Khách hàng #{{ customer_id }} &nbsp;•&nbsp; Cart Service <code>localhost:8003</code></p>
+  </div>
+  <a class="btn btn-outline" href="/customers/">← Quay lại</a>
+</div>
+
+{% if error %}
+<div class="alert alert-error">⚠️ {{ error }}</div>
+{% endif %}
+
+{% if cart_id %}
+<div class="card">
+  <div class="card-title">➕ Thêm sách vào giỏ</div>
+  <form method="POST" action="/cart/{{ customer_id }}/">
+    {% csrf_token %}
+    <input type="hidden" name="cart_id" value="{{ cart_id }}" />
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Chọn sách</label>
+        <select name="book_id" required>
+          <option value="">-- Chọn sách --</option>
+          {% for book in books %}
+          <option value="{{ book.id }}">{{ book.title }} – ${{ book.price }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Số lượng</label>
+        <input type="number" name="quantity" min="1" value="1" required />
+      </div>
+    </div>
+    <div style="margin-top:1.1rem;">
+      <button type="submit" class="btn btn-primary">🛒 Thêm vào giỏ</button>
+    </div>
+  </form>
+</div>
+{% else %}
+<div class="alert alert-error">
+  ⚠️ Khách hàng #{{ customer_id }} chưa có giỏ hàng. Hãy tạo khách hàng qua <a href="/customers/">trang Customers</a> để tự động tạo giỏ.
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">📦 Sản phẩm trong giỏ
+    <span class="tag tag-blue" style="margin-left:.5rem;">{{ items|length }} sản phẩm</span>
+  </div>
+  {% if items %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#ID</th><th>Book ID</th><th>Số lượng</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><span class="tag tag-blue">#{{ item.id }}</span></td>
+          <td><span class="tag tag-green">📖 Book #{{ item.book_id }}</span></td>
+          <td><strong>{{ item.quantity }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">🛒</div>
+    <p>Giỏ hàng trống. Hãy chọn sách để thêm vào!</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

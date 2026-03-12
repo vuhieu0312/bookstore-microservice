@@ -1,0 +1,106 @@
+{% extends "base.html" %} {% block title %}BookStore – Managers{% endblock %} {%
+block content %}
+
+<div class="page-header">
+  <div>
+    <h1>🏢 Manager Management</h1>
+    <p>Manage store managers by department</p>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert alert-error">⚠️ {{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">➕ Add New Manager</div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" required placeholder="Jane Smith" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input
+          type="email"
+          name="email"
+          required
+          placeholder="jane@bookstore.com"
+        />
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select name="department">
+          <option value="operations">Operations</option>
+          <option value="sales">Sales</option>
+          <option value="hr">Human Resources</option>
+          <option value="it">IT</option>
+          <option value="finance">Finance</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="text" name="phone" placeholder="+84 xxx xxx xxx" />
+      </div>
+    </div>
+    <div style="margin-top: 1rem">
+      <button type="submit" class="btn btn-primary">➕ Add Manager</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">🏢 Manager List ({{ managers|length }})</div>
+  {% if managers %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Phone</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in managers %}
+        <tr>
+          <td>{{ m.id }}</td>
+          <td><strong>{{ m.name }}</strong></td>
+          <td>{{ m.email }}</td>
+          <td><span class="tag tag-green">{{ m.department }}</span></td>
+          <td>{{ m.phone|default:"–" }}</td>
+          <td>
+            <form
+              method="post"
+              action="/managers/{{ m.id }}/delete/"
+              style="display: inline"
+            >
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="btn btn-danger btn-sm"
+                onclick="return confirm('Delete this manager?');"
+              >
+                🗑 Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">🏢</div>
+    <p>No managers yet. Add your first manager above.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

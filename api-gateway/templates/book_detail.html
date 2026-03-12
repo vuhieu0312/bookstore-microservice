@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} — BookStore{% endblock %}
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <a href="/shop/" style="color:var(--muted);text-decoration:none;font-size:.9rem;">← Quay lại cửa hàng</a>
+</div>
+
+<div style="display:grid;grid-template-columns:260px 1fr;gap:2.5rem;margin-bottom:2rem;align-items:start;">
+  <div>
+    <div class="book-cover" style="border-radius:var(--r);height:320px;font-size:5rem;box-shadow:var(--shadow-md);">📖</div>
+  </div>
+  <div>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:.5rem;line-height:1.2;">{{ book.title }}</h1>
+    <p style="color:var(--muted);font-size:1rem;margin-bottom:1rem;">
+      Tác giả: <strong style="color:var(--text);">{{ book.author }}</strong>
+    </p>
+    {% if avg_rating %}
+    <div class="rb" style="margin-bottom:1rem;font-size:.95rem;padding:.35rem .9rem;">
+      ⭐ {{ avg_rating }} / 5 &nbsp;·&nbsp; {{ review_count }} đánh giá
+    </div>
+    {% endif %}
+    <div style="font-size:2.2rem;font-weight:800;color:var(--primary);margin-bottom:1.5rem;">
+      {{ book.price }}đ
+    </div>
+    <div style="margin-bottom:1.5rem;font-size:.9rem;">
+      {% if book.stock > 0 %}
+        <span style="color:var(--success);font-weight:600;">✓ Còn hàng</span>
+        <span style="color:var(--muted);"> — {{ book.stock }} cuốn trong kho</span>
+      {% else %}
+        <span style="color:var(--danger);font-weight:600;">✗ Hết hàng</span>
+      {% endif %}
+    </div>
+
+    {% if request.session.customer_id %}
+    <form method="post" action="/add-to-cart/{{ book.id }}/"
+          style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;">
+      {% csrf_token %}
+      <input type="number" name="quantity" value="1" min="1"
+             max="{{ book.stock|default:99 }}"
+             style="width:80px;padding:.65rem .8rem;text-align:center;font-size:1rem;">
+      <button class="btn btn-primary btn-lg"
+              {% if book.stock == 0 %}disabled style="opacity:.5;"{% endif %}>
+        🛒 Thêm vào giỏ hàng
+      </button>
+      <a href="/my-cart/" class="btn btn-outline btn-lg">Xem giỏ hàng</a>
+    </form>
+    {% else %}
+    <div>
+      <a href="/login/?next=/book/{{ book.id }}/" class="btn btn-primary btn-lg">
+        Đăng nhập để mua hàng
+      </a>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:.75rem;">
+        Chưa có tài khoản?
+        <a href="/register/" style="color:var(--primary);font-weight:600;">Đăng ký miễn phí</a>
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% comment %}-- REVIEWS --{% endcomment %}
+<div class="card">
+  <div class="card-title">⭐ Đánh giá & Nhận xét{% if review_count %} ({{ review_count }}){% endif %}</div>
+
+  {% if reviews %}
+  <div>
+    {% for r in reviews %}
+    <div class="rev-item">
+      <div class="rev-hd">
+        <span style="font-weight:600;font-size:.9rem;">Khách hàng #{{ r.customer_id }}</span>
+        <span class="stars" style="font-size:1rem;">
+          {% for i in "12345" %}{% if forloop.counter <= r.rating %}★{% else %}☆{% endif %}{% endfor %}
+        </span>
+      </div>
+      {% if r.comment %}
+      <p style="font-size:.9rem;color:var(--text);margin-top:.4rem;line-height:1.6;">{{ r.comment }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty" style="padding:1.5rem 0;">
+    <p>Chưa có đánh giá nào. Hãy là người đầu tiên nhận xét!</p>
+  </div>
+  {% endif %}
+
+  {% if request.session.customer_id and not user_already_reviewed %}
+  <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+    <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.1rem;">✍️ Viết đánh giá của bạn</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="fg" style="margin-bottom:1rem;max-width:260px;">
+        <label>Số sao</label>
+        <select name="rating">
+          <option value="5">★★★★★ — Tuyệt vời</option>
+          <option value="4">★★★★☆ — Tốt</option>
+          <option value="3">★★★☆☆ — Bình thường</option>
+          <option value="2">★★☆☆☆ — Không tốt</option>
+          <option value="1">★☆☆☆☆ — Tệ</option>
+        </select>
+      </div>
+      <div class="fg" style="margin-bottom:1.25rem;">
+        <label>Nhận xét</label>
+        <textarea name="comment" rows="3"
+          placeholder="Chia sẻ cảm nhận của bạn về cuốn sách này..."></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">Gửi đánh giá</button>
+    </form>
+  </div>
+  {% elif user_already_reviewed %}
+  <div class="alert alert-success" style="margin-top:1rem;">✓ Bạn đã đánh giá cuốn sách này rồi.</div>
+  {% elif not request.session.customer_id %}
+  <div style="margin-top:1.25rem;padding:1rem;background:var(--bg);border-radius:8px;text-align:center;">
+    <p style="color:var(--muted);font-size:.9rem;">
+      <a href="/login/?next=/book/{{ book.id }}/"
+         style="color:var(--primary);font-weight:600;">Đăng nhập</a>
+      để viết đánh giá.
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+@media(max-width:640px){
+  div[style*="grid-template-columns:260px"]{grid-template-columns:1fr!important;}
+}
+</style>
+{% endblock %}

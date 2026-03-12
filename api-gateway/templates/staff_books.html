@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Kho sách — Staff Portal{% endblock %}
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>📚 Quản lý kho sách</h1>
+    <p>Cập nhật số lượng tồn kho cho từng đầu sách</p>
+  </div>
+  <a href="/staff-dashboard/" class="btn btn-secondary">← Tổng quan</a>
+</div>
+
+{% if error %}<div class="alert alert-error">⚠️ {{ error }}</div>{% endif %}
+{% if success %}<div class="alert alert-success">✅ {{ success }}</div>{% endif %}
+
+<div class="card">
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Tên sách</th><th>Tác giả</th><th>Giá</th>
+          <th>Tồn kho</th><th>Trạng thái</th><th>Cập nhật tồn kho</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in books %}
+        <tr>
+          <td>{{ b.id }}</td>
+          <td><strong>{{ b.title }}</strong></td>
+          <td style="color:var(--muted)">{{ b.author }}</td>
+          <td>{{ b.price }} ₫</td>
+          <td><strong>{{ b.stock }}</strong></td>
+          <td>
+            {% if b.stock == 0 %}
+              <span class="stock-badge stock-out">Hết hàng</span>
+            {% elif b.stock <= 5 %}
+              <span class="stock-badge stock-low">Thấp</span>
+            {% else %}
+              <span class="stock-badge stock-ok">Đủ hàng</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" style="display:flex;gap:.5rem;align-items:center">
+              {% csrf_token %}
+              <input type="hidden" name="book_id" value="{{ b.id }}">
+              <input type="number" name="stock" value="{{ b.stock }}"
+                min="0" style="width:80px;padding:.4rem .6rem">
+              <button type="submit" class="btn btn-teal btn-sm">Lưu</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty">Không có sách nào</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

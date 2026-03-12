@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Cửa hàng — BookStore{% endblock %}
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>🛍️ Cửa hàng sách</h1>
+    <p>{{ books|length }} cuốn sách{% if query %} — kết quả tìm kiếm: "{{ query }}"{% endif %}</p>
+  </div>
+</div>
+<form class="search-bar" method="get">
+  <input type="text" name="q" value="{{ query }}" placeholder="Tìm kiếm sách, tác giả...">
+  <button class="btn btn-primary" type="submit">🔍 Tìm</button>
+  {% if query %}<a href="/shop/" class="btn btn-secondary">✕ Xóa</a>{% endif %}
+</form>
+{% if books %}
+<div class="books-grid">
+  {% for book in books %}
+  <div class="book-card">
+    <a href="/book/{{ book.id }}/" style="text-decoration:none;color:inherit;">
+      <div class="book-cover">📖</div>
+      <div class="book-info">
+        <div class="book-title">{{ book.title }}</div>
+        <div class="book-author">{{ book.author }}</div>
+        <div class="book-price">{{ book.price }}đ</div>
+        {% if book.stock is not None %}
+        <div style="font-size:.78rem;{% if book.stock > 0 %}color:var(--success){% else %}color:var(--danger){% endif %};">
+          {% if book.stock > 0 %}✓ Còn hàng ({{ book.stock }}){% else %}✗ Hết hàng{% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </a>
+    <div style="padding:.75rem 1rem;border-top:1px solid var(--border);">
+      {% if request.session.customer_id %}
+      <form method="post" action="/add-to-cart/{{ book.id }}/">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="/shop/">
+        <div style="display:flex;gap:.5rem;align-items:center;">
+          <input type="number" name="quantity" value="1" min="1" max="{{ book.stock|default:99 }}"
+                 style="width:60px;padding:.4rem .5rem;text-align:center;">
+          <button class="btn btn-primary btn-sm" style="flex:1;"
+                  {% if book.stock == 0 %}disabled style="opacity:.5;"{% endif %}>
+            🛒 Thêm
+          </button>
+        </div>
+      </form>
+      {% else %}
+      <a href="/login/?next=/shop/" class="btn btn-outline btn-sm"
+         style="width:100%;justify-content:center;">Đăng nhập để mua</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <div class="ico">🔍</div>
+  <p>Không tìm thấy sách nào{% if query %} với từ khóa "{{ query }}"{% endif %}.</p>
+  {% if query %}<a href="/shop/" class="btn btn-outline" style="margin-top:1rem;">Xem tất cả sách</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

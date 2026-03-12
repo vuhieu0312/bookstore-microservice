@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Tất cả đơn hàng — Manager Portal{% endblock %}
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>📋 Tất cả đơn hàng</h1>
+    <p>Tổng hợp đơn hàng, thanh toán và vận chuyển</p>
+  </div>
+  <a href="/manager-dashboard/" class="btn btn-secondary">← Dashboard</a>
+</div>
+
+<div class="card">
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Khách</th><th>Tổng tiền</th>
+          <th>Địa chỉ</th><th>Trạng thái</th>
+          <th>Thanh toán</th><th>Vận chuyển</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>#{{ o.id }}</td>
+          <td>KH #{{ o.customer_id }}</td>
+          <td><strong>{{ o.total_price }} ₫</strong></td>
+          <td style="font-size:.82rem;color:var(--muted);max-width:160px">
+            {{ o.shipping_address|truncatechars:35 }}
+          </td>
+          <td><span class="tag s-{{ o.status|default:'pending' }}">{{ o.status|default:"pending"|upper }}</span></td>
+          <td>
+            {% if o.payment %}
+              <span class="tag tag-green">{{ o.payment.method|default:"—"|upper }}</span>
+            {% else %}
+              <span style="color:var(--muted);font-size:.82rem">Chưa TT</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if o.shipment %}
+              <span class="tag s-{{ o.shipment.status|default:'pending' }}">{{ o.shipment.status|default:"pending"|upper }}</span>
+              {% if o.shipment.tracking_number %}
+                <br><code style="font-size:.75rem;color:var(--muted)">{{ o.shipment.tracking_number }}</code>
+              {% endif %}
+            {% else %}
+              <span style="color:var(--muted);font-size:.82rem">Chưa có</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty">Không có đơn hàng nào</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

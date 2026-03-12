@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký — BookStore{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:1.75rem;">
+      <div style="font-size:3rem;margin-bottom:.5rem;">🎉</div>
+      <h1>Tạo tài khoản</h1>
+      <p class="sub">Đăng ký miễn phí để bắt đầu mua sắm</p>
+    </div>
+    {% if error %}
+    <div class="alert alert-error">⚠️ {{ error }}</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="fg" style="margin-bottom:1.1rem;">
+        <label>Họ và tên</label>
+        <input type="text" name="name" placeholder="Nguyễn Văn A" required autofocus>
+      </div>
+      <div class="fg" style="margin-bottom:1.5rem;">
+        <label>Địa chỉ Email</label>
+        <input type="email" name="email" placeholder="example@email.com" required>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:.75rem;font-size:1rem;" type="submit">
+        Tạo tài khoản →
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:1.5rem;font-size:.88rem;color:var(--muted);">
+      Đã có tài khoản?
+      <a href="/login/" style="color:var(--primary);font-weight:600;">Đăng nhập</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

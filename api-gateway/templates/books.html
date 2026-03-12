@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Books – BookStore{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>📖 Quản lý sách</h1>
+    <p>Book Service &nbsp;•&nbsp; <code>localhost:8002</code></p>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert alert-error">⚠️ {{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">➕ Thêm sách mới</div>
+  <form method="POST" action="/books/">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Tên sách</label>
+        <input type="text" name="title" placeholder="VD: Clean Code" required />
+      </div>
+      <div class="form-group">
+        <label>Tác giả</label>
+        <input type="text" name="author" placeholder="VD: Robert C. Martin" required />
+      </div>
+      <div class="form-group">
+        <label>Giá ($)</label>
+        <input type="number" name="price" step="0.01" min="0" placeholder="29.99" required />
+      </div>
+      <div class="form-group">
+        <label>Tồn kho</label>
+        <input type="number" name="stock" min="0" placeholder="10" required />
+      </div>
+    </div>
+    <div style="margin-top:1.1rem;">
+      <button type="submit" class="btn btn-primary">➕ Thêm sách</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">📚 Danh sách sách
+    <span class="tag tag-blue" style="margin-left:.5rem;">{{ books|length }} cuốn</span>
+  </div>
+  {% if books %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#ID</th><th>Tên sách</th><th>Tác giả</th><th>Giá</th><th>Tồn kho</th><th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in books %}
+        <tr>
+          <td><span class="tag tag-blue">#{{ book.id }}</span></td>
+          <td><strong>{{ book.title }}</strong></td>
+          <td>{{ book.author }}</td>
+          <td><strong style="color:#059669;">${{ book.price }}</strong></td>
+          <td>
+            {% if book.stock > 0 %}<span class="tag tag-green">{{ book.stock }} còn</span>
+            {% else %}<span class="tag tag-red">Hết hàng</span>{% endif %}
+          </td>
+          <td>
+            <form method="POST" action="/books/{{ book.id }}/delete/" style="display:inline" onsubmit="return confirm('Xóa sách này?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm">🗑 Xóa</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📭</div>
+    <p>Chưa có sách nào. Hãy thêm sách đầu tiên!</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

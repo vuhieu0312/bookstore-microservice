@@ -1,0 +1,126 @@
+{% extends "base.html" %} {% block title %}BookStore – Orders{% endblock %} {%
+block content %}
+
+<div class="page-header">
+  <div>
+    <h1>📦 Order Management</h1>
+    <p>Create and track customer orders</p>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert alert-error">⚠️ {{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">➕ Create New Order</div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Customer</label>
+        <select name="customer_id" required>
+          <option value="">Select customer…</option>
+          {% for c in customers %}
+          <option value="{{ c.id }}">{{ c.name }} (ID: {{ c.id }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Total Price (VND)</label>
+        <input
+          type="number"
+          name="total_price"
+          step="0.01"
+          min="0"
+          placeholder="0.00"
+          required
+        />
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select name="payment_method">
+          <option value="cash">Cash</option>
+          <option value="credit_card">Credit Card</option>
+          <option value="bank_transfer">Bank Transfer</option>
+          <option value="e_wallet">E-Wallet</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column: span 2">
+        <label>Shipping Address</label>
+        <input
+          type="text"
+          name="shipping_address"
+          placeholder="123 Street, City, Country"
+        />
+      </div>
+    </div>
+    <div style="margin-top: 1rem">
+      <button type="submit" class="btn btn-primary">📦 Place Order</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">📦 Order List ({{ orders|length }})</div>
+  {% if orders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Customer ID</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th>Payment</th>
+          <th>Address</th>
+          <th>Created</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>{{ o.id }}</td>
+          <td>{{ o.customer_id }}</td>
+          <td>
+            <span
+              class="tag {% if o.status == 'delivered' %}tag-green{% elif o.status == 'cancelled' %}tag-red{% else %}tag-blue{% endif %}"
+            >
+              {{ o.status }}
+            </span>
+          </td>
+          <td>${{ o.total_price }}</td>
+          <td>{{ o.payment_method }}</td>
+          <td>{{ o.shipping_address|default:"–"|truncatechars:30 }}</td>
+          <td>{{ o.created_at|slice:":10" }}</td>
+          <td>
+            <form
+              method="post"
+              action="/orders/{{ o.id }}/delete/"
+              style="display: inline"
+            >
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="btn btn-danger btn-sm"
+                onclick="return confirm('Delete this order?');"
+              >
+                🗑
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📦</div>
+    <p>No orders yet.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

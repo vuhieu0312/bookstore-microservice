@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Đặt hàng thành công — BookStore{% endblock %}
+{% block content %}
+<div style="max-width:560px;margin:4rem auto;text-align:center;">
+  <div style="font-size:5rem;margin-bottom:1rem;">🎉</div>
+  <h1 style="font-size:2rem;font-weight:800;margin-bottom:.75rem;color:var(--success);">
+    Đặt hàng thành công!
+  </h1>
+  <p style="color:var(--muted);font-size:1rem;margin-bottom:2.5rem;">
+    Cảm ơn bạn đã mua hàng tại BookStore.<br>Đơn hàng của bạn đang được xử lý.
+  </p>
+  <div class="card" style="text-align:left;margin-bottom:2rem;">
+    <div class="card-title">📋 Chi tiết đơn hàng</div>
+    <div style="display:flex;justify-content:space-between;
+                padding:.6rem 0;border-bottom:1px solid var(--border);font-size:.9rem;">
+      <span style="color:var(--muted);">Mã đơn hàng</span>
+      <span style="font-weight:700;">#{{ order.id }}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;
+                padding:.6rem 0;border-bottom:1px solid var(--border);font-size:.9rem;">
+      <span style="color:var(--muted);">Trạng thái</span>
+      <span class="tag s-{{ order.status|default:'pending' }}">
+        {{ order.status|default:"pending"|capfirst }}
+      </span>
+    </div>
+    <div style="display:flex;justify-content:space-between;
+                padding:.6rem 0;border-bottom:1px solid var(--border);font-size:.9rem;">
+      <span style="color:var(--muted);">Tổng tiền</span>
+      <span style="font-weight:800;color:var(--primary);">{{ order.total_price }}đ</span>
+    </div>
+    {% if order.shipping_address %}
+    <div style="display:flex;justify-content:space-between;padding:.6rem 0;font-size:.9rem;">
+      <span style="color:var(--muted);">Giao đến</span>
+      <span style="max-width:260px;text-align:right;">{{ order.shipping_address }}</span>
+    </div>
+    {% endif %}
+  </div>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+    <a href="/my-orders/" class="btn btn-primary btn-lg">📦 Theo dõi đơn hàng</a>
+    <a href="/shop/" class="btn btn-secondary btn-lg">Tiếp tục mua sắm</a>
+  </div>
+</div>
+{% endblock %}

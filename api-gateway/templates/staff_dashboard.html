@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard — BookStore{% endblock %}
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>📊 Tổng quan nhân viên</h1>
+    <p>Xin chào, <strong>{{ request.session.staff_name }}</strong> — {{ request.session.staff_role|upper }}</p>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-label">📚 Tổng sách</div>
+    <div class="stat-value teal">{{ total_books }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">⚠️ Tồn kho thấp</div>
+    <div class="stat-value" style="color:var(--warning)">{{ low_stock_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">📦 Đơn đang xử lý</div>
+    <div class="stat-value" style="color:var(--primary)">{{ pending_orders_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">🚚 Vận chuyển chờ</div>
+    <div class="stat-value" style="color:#7c3aed">{{ pending_shipments_count }}</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+  {% if low_stock %}
+  <div class="card">
+    <div class="card-title">⚠️ Sách tồn kho thấp</div>
+    <table>
+      <thead><tr><th>Sách</th><th>Tác giả</th><th>Tồn kho</th><th></th></tr></thead>
+      <tbody>
+        {% for b in low_stock %}
+        <tr>
+          <td><strong>{{ b.title }}</strong></td>
+          <td style="color:var(--muted)">{{ b.author }}</td>
+          <td>
+            {% if b.stock == 0 %}
+              <span class="stock-badge stock-out">Hết hàng</span>
+            {% else %}
+              <span class="stock-badge stock-low">{{ b.stock }} còn</span>
+            {% endif %}
+          </td>
+          <td><a href="/staff-portal/books/" class="btn btn-teal btn-sm">Cập nhật</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-title">📦 Đơn hàng gần đây</div>
+    {% if recent_orders %}
+    <table>
+      <thead><tr><th>#</th><th>Khách</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr>
+          <td>#{{ o.id }}</td>
+          <td>KH #{{ o.customer_id }}</td>
+          <td>{{ o.total_price }} ₫</td>
+          <td><span class="tag s-{{ o.status|default:'pending' }}">{{ o.status|default:"pending"|upper }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="margin-top:1rem">
+      <a href="/staff-portal/orders/" class="btn btn-teal btn-sm">Xem tất cả →</a>
+    </div>
+    {% else %}
+    <div class="empty"><div class="ico">📭</div><p>Không có đơn hàng nào</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<div style="display:flex;gap:1rem;margin-top:.5rem;flex-wrap:wrap">
+  <a href="/staff-portal/books/" class="btn btn-teal btn-lg">📚 Quản lý kho sách</a>
+  <a href="/staff-portal/orders/" class="btn btn-outline btn-lg">📦 Xử lý đơn hàng</a>
+  <a href="/staff-portal/shipments/" class="btn btn-secondary btn-lg">🚚 Vận chuyển</a>
+</div>
+{% endblock %}

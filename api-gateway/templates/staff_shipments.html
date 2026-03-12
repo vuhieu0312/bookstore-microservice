@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Vận chuyển — Staff Portal{% endblock %}
+{% block content %}
+<div class="ph">
+  <div>
+    <h1>🚚 Quản lý vận chuyển</h1>
+    <p>Cập nhật trạng thái và mã vận đơn</p>
+  </div>
+  <a href="/staff-dashboard/" class="btn btn-secondary">← Tổng quan</a>
+</div>
+
+{% if error %}<div class="alert alert-error">⚠️ {{ error }}</div>{% endif %}
+{% if success %}<div class="alert alert-success">✅ {{ success }}</div>{% endif %}
+
+<div class="card">
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Đơn hàng</th><th>Mã vận đơn</th>
+          <th>Trạng thái</th><th>Cập nhật</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in shipments %}
+        <tr>
+          <td>{{ s.id }}</td>
+          <td>#{{ s.order_id }}</td>
+          <td>
+            {% if s.tracking_number %}
+              <code style="background:#f1f5f9;padding:.2rem .5rem;border-radius:4px">{{ s.tracking_number }}</code>
+            {% else %}
+              <span style="color:var(--muted)">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="tag s-{{ s.status|default:'pending' }}">{{ s.status|default:"pending"|upper }}</span>
+          </td>
+          <td>
+            <form method="post" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+              {% csrf_token %}
+              <input type="hidden" name="shipment_id" value="{{ s.id }}">
+              <input type="text" name="tracking_number" placeholder="Mã vận đơn..."
+                value="{{ s.tracking_number|default:'' }}" style="width:130px;padding:.4rem .6rem">
+              <select name="status" style="width:130px;padding:.4rem .5rem">
+                <option value="pending" {% if s.status == 'pending' %}selected{% endif %}>Chờ lấy hàng</option>
+                <option value="processing" {% if s.status == 'processing' %}selected{% endif %}>Đang đóng gói</option>
+                <option value="shipped" {% if s.status == 'shipped' %}selected{% endif %}>Đang giao</option>
+                <option value="delivered" {% if s.status == 'delivered' %}selected{% endif %}>Đã giao</option>
+                <option value="cancelled" {% if s.status == 'cancelled' %}selected{% endif %}>Đã hủy</option>
+              </select>
+              <button type="submit" class="btn btn-teal btn-sm">Lưu</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty">Không có dữ liệu vận chuyển</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

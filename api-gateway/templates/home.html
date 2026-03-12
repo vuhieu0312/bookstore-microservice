@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}BookStore — Nhà sách trực tuyến{% endblock %}
+{% block content %}
+<div class="hero">
+  <h1>📚 Chào mừng đến với BookStore</h1>
+  <p>Khám phá hàng nghìn cuốn sách hay với giá tốt nhất.<br>Giao hàng nhanh — Thanh toán linh hoạt — Đánh giá tin cậy.</p>
+  <div class="hero-btns">
+    <a href="/shop/" class="btn btn-white btn-lg">🛍️ Mua sắm ngay</a>
+    <a href="/recommendations/" class="btn btn-lg" style="border:2px solid rgba(255,255,255,.5);color:#fff;background:transparent;">✨ Xem gợi ý</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat-card" style="border-left:4px solid var(--primary);">
+    <div style="font-size:1.75rem;margin-bottom:.4rem;">📖</div>
+    <div class="stat-label">Đa dạng thể loại</div>
+    <div style="font-size:.83rem;color:var(--muted);margin-top:.25rem;">Văn học, kỹ năng, khoa học...</div>
+  </div>
+  <div class="stat-card" style="border-left:4px solid var(--success);">
+    <div style="font-size:1.75rem;margin-bottom:.4rem;">🚚</div>
+    <div class="stat-label">Giao hàng nhanh</div>
+    <div style="font-size:.83rem;color:var(--muted);margin-top:.25rem;">Nhận hàng trong 2–3 ngày</div>
+  </div>
+  <div class="stat-card" style="border-left:4px solid var(--accent);">
+    <div style="font-size:1.75rem;margin-bottom:.4rem;">💳</div>
+    <div class="stat-label">Thanh toán linh hoạt</div>
+    <div style="font-size:.83rem;color:var(--muted);margin-top:.25rem;">COD, chuyển khoản, thẻ</div>
+  </div>
+  <div class="stat-card" style="border-left:4px solid var(--warning);">
+    <div style="font-size:1.75rem;margin-bottom:.4rem;">⭐</div>
+    <div class="stat-label">Đánh giá tin cậy</div>
+    <div style="font-size:.83rem;color:var(--muted);margin-top:.25rem;">Hệ thống review cộng đồng</div>
+  </div>
+</div>
+
+{% if books %}
+<div class="ph">
+  <div><h1>🔥 Sách mới nhất</h1><p>Các đầu sách vừa được cập nhật</p></div>
+  <a href="/shop/" class="btn btn-outline">Xem tất cả →</a>
+</div>
+<div class="books-grid">
+  {% for book in books %}
+  <a class="book-card" href="/book/{{ book.id }}/" style="text-decoration:none;">
+    <div class="book-cover">📖</div>
+    <div class="book-info">
+      <div class="book-title">{{ book.title }}</div>
+      <div class="book-author">{{ book.author }}</div>
+      <div class="book-price">{{ book.price }}đ</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if recommended %}
+<div class="ph" style="margin-top:2.5rem;">
+  <div><h1>✨ Sách được đề xuất</h1><p>Dựa trên đánh giá của cộng đồng</p></div>
+  <a href="/recommendations/" class="btn btn-outline">Xem thêm →</a>
+</div>
+<div class="books-grid">
+  {% for book in recommended %}
+  <a class="book-card" href="/book/{{ book.id }}/" style="text-decoration:none;">
+    <div class="book-cover">📖</div>
+    <div class="book-info">
+      <div class="book-title">{{ book.title }}</div>
+      <div class="book-author">{{ book.author }}</div>
+      {% if book.average_rating %}<div class="rb" style="margin-top:.3rem;">⭐ {{ book.average_rating }}</div>{% endif %}
+      <div class="book-price">{{ book.price }}đ</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if not request.session.customer_id %}
+<div style="text-align:center;margin-top:3rem;padding:3rem 2rem;background:var(--card);border-radius:var(--r);border:1px solid var(--border);">
+  <div style="font-size:3rem;margin-bottom:1rem;">🎉</div>
+  <h2 style="font-size:1.4rem;margin-bottom:.5rem;">Chưa có tài khoản?</h2>
+  <p style="color:var(--muted);margin-bottom:1.5rem;">Đăng ký miễn phí để đặt hàng, theo dõi đơn và để lại đánh giá!</p>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+    <a href="/register/" class="btn btn-primary btn-lg">Đăng ký miễn phí</a>
+    <a href="/login/" class="btn btn-secondary btn-lg">Đã có tài khoản</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Giỏ hàng — BookStore{% endblock %}
+{% block content %}
+<div class="ph">
+  <div><h1>🛒 Giỏ hàng của bạn</h1><p>{{ items|length }} sản phẩm</p></div>
+  <a href="/shop/" class="btn btn-outline">← Tiếp tục mua sắm</a>
+</div>
+{% if error %}<div class="alert alert-error">⚠️ {{ error }}</div>{% endif %}
+
+{% if items %}
+<div class="two-col">
+  <div>
+    {% for item in items %}
+    <div class="card" style="margin-bottom:.75rem;padding:1.25rem;">
+      <div style="display:flex;gap:1.25rem;align-items:center;">
+        <div style="width:72px;height:72px;background:linear-gradient(135deg,#e0e7ff,#c7d2fe);
+                    border-radius:8px;display:flex;align-items:center;justify-content:center;
+                    font-size:2rem;flex-shrink:0;">📖</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:700;font-size:.95rem;margin-bottom:.2rem;">{{ item.book.title }}</div>
+          <div style="font-size:.82rem;color:var(--muted);margin-bottom:.5rem;">{{ item.book.author }}</div>
+          <div style="font-size:.9rem;">
+            <span style="color:var(--primary);font-weight:600;">{{ item.book.price }}đ</span>
+            <span style="color:var(--muted);"> × {{ item.quantity }}</span>
+            <span style="font-weight:700;margin-left:.5rem;">= {{ item.subtotal }}đ</span>
+          </div>
+        </div>
+        <form method="post" action="/remove-from-cart/{{ item.id }}/">
+          {% csrf_token %}
+          <button class="btn btn-danger btn-sm" type="submit" title="Xóa">🗑</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div>
+    <div class="card" style="position:sticky;top:80px;">
+      <div class="card-title">💰 Tóm tắt đơn hàng</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:.6rem;font-size:.9rem;">
+        <span style="color:var(--muted);">Tạm tính ({{ items|length }} sản phẩm)</span>
+        <span>{{ total }}đ</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:1rem;font-size:.9rem;">
+        <span style="color:var(--muted);">Phí vận chuyển</span>
+        <span style="color:var(--success);font-weight:600;">Miễn phí</span>
+      </div>
+      <div style="border-top:2px solid var(--border);padding-top:1rem;
+                  display:flex;justify-content:space-between;font-weight:800;font-size:1.15rem;">
+        <span>Tổng cộng</span>
+        <span style="color:var(--primary);">{{ total }}đ</span>
+      </div>
+      <a href="/checkout/" class="btn btn-success btn-lg"
+         style="width:100%;justify-content:center;margin-top:1.25rem;">
+        Đặt hàng ngay →
+      </a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty">
+  <div class="ico">🛒</div>
+  <p>Giỏ hàng của bạn đang trống.</p>
+  <a href="/shop/" class="btn btn-primary" style="margin-top:1rem;">Đi mua sắm ngay</a>
+</div>
+{% endif %}
+{% endblock %}

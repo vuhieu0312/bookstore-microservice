@@ -1,0 +1,92 @@
+{% extends "base.html" %} {% block title %}BookStore – Catalog{% endblock %} {%
+block content %}
+
+<div class="page-header">
+  <div>
+    <h1>🗂 Catalog Management</h1>
+    <p>Manage book categories and catalog</p>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert alert-error">⚠️ {{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">➕ Add New Category</div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Category Name</label>
+        <input
+          type="text"
+          name="name"
+          required
+          placeholder="e.g. Science Fiction"
+        />
+      </div>
+      <div class="form-group" style="grid-column: span 2">
+        <label>Description</label>
+        <input
+          type="text"
+          name="description"
+          placeholder="Optional description"
+        />
+      </div>
+    </div>
+    <div style="margin-top: 1rem">
+      <button type="submit" class="btn btn-primary">➕ Add Category</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">🗂 Category List ({{ categories|length }})</div>
+  {% if categories %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td>{{ c.id }}</td>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>{{ c.description|default:"–" }}</td>
+          <td>
+            <form
+              method="post"
+              action="/catalog/{{ c.id }}/delete/"
+              style="display: inline"
+            >
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="btn btn-danger btn-sm"
+                onclick="return confirm('Delete this category?');"
+              >
+                🗑 Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">🗂</div>
+    <p>No categories yet. Add your first category above.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
